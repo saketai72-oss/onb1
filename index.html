@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ôn Tập Tiếng Anh B1 — 6 Bài Tập</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div>
+        <h1>Ôn Tập Tiếng Anh B1</h1>
+        <p class="subtitle">HUTECH · 6 phần luyện tập tương tác</p>
+      </div>
+      <div class="score-box" id="global-stats">
+        <span class="stat-pill">Đã làm: <strong id="stat-done">0</strong></span>
+        <span class="stat-pill ok">Đúng: <strong id="stat-correct">0</strong></span>
+        <span class="stat-pill err">Sai: <strong id="stat-wrong">0</strong></span>
+      </div>
+    </div>
+    <nav class="tabs container" id="tabs" aria-label="Danh sách bài tập">
+      <button class="tab active" data-tab="b1">Bài 1 · 100 Câu</button>
+      <button class="tab" data-tab="b2">Bài 2 · Biển báo (40)</button>
+      <button class="tab" data-tab="b3">Bài 3 · Đọc hiểu (20)</button>
+      <button class="tab" data-tab="b4">Bài 4 · Đọc điền từ (40)</button>
+      <button class="tab" data-tab="b5">Bài 5 · Viết lại câu (25)</button>
+      <button class="tab" data-tab="b6">Bài 6 · Nghe T/F & Điền từ</button>
+    </nav>
+  </header>
+
+  <main class="container" id="app-content"></main>
+
+  <script src="data_1_2.js"></script>
+  <script src="data_3_4.js"></script>
+  <script src="data_5_6.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
