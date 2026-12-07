@@ -54,5 +54,123 @@ window.STUDY_DATA.b6 = {
     { id: 8, speaker: "Audrey", answers: ["apartment"] },
     { id: 9, speaker: "Audrey", answers: ["whole"] },
     { id: 10, speaker: "Audrey", answers: ["guess"] }
+  ],
+  mcqTexts: [
+    {
+      id: "t9",
+      title: "TEXT 9: Dr. Raul Carvi (Animal Intelligence) — 10 câu",
+      img: "assets/passages/b6_t9.jpg",
+      questions: [
+        { id: 1, options: ["animal intelligence", "animal independence", "animal extinction", "animal civilization"], ans: 0 },
+        { id: 2, options: ["finding", "arriving", "trying", "deciding"], ans: 2 },
+        { id: 3, options: ["The chimp", "The team", "The cat", "The fish"], ans: 0 },
+        { id: 4, options: ["find language", "nice language", "five languages", "sign language"], ans: 3 },
+        { id: 5, options: ["exciting", "amazing", "confiding", "challenging"], ans: 1 },
+        { id: 6, options: ["gray carrot", "great pilot", "great carrot", "gray parrot"], ans: 3 },
+        { id: 7, options: ["language learning", "message sending", "luggage carrying", "garbage burning"], ans: 0 },
+        { id: 8, options: ["to expect", "to kidnap", "to escape", "to reflect"], ans: 2 },
+        { id: 9, options: ["cat owners", "pet owners", "rat owners", "bird owners"], ans: 1 },
+        { id: 10, options: ["nine", "five", "kinds", "prizes"], ans: 2 }
+      ]
+    },
+    {
+      id: "t15",
+      title: "TEXT 15: Brooklyn Bridge — 10 câu",
+      img: "assets/passages/b6_t15.jpg",
+      questions: [
+        { id: 1, options: ["in 1983", "in 1893", "in 1883", "in 1993"], ans: 2 },
+        { id: 2, options: ["smallest", "tallest", "shortest", "longest"], ans: 1 },
+        { id: 3, options: ["a sickness", "an earthquake", "an accident", "a collapse"], ans: 2 },
+        { id: 4, options: ["happens", "that happens", "why happens", "what happens"], ans: 3 },
+        { id: 5, options: ["sink", "sunk", "sinking", "sinked"], ans: 1 },
+        { id: 6, options: ["bloodstream", "heart", "brain", "body"], ans: 0 },
+        { id: 7, options: ["got fixed", "got struck", "got sacked", "got sick"], ans: 3 },
+        { id: 8, options: ["a telescope", "a telephone", "a television", "a telegram"], ans: 0 },
+        { id: 9, options: ["Fast River", "East River", "First River", "Bridge River"], ans: 1 },
+        { id: 10, options: ["Five tens", "Ten cents", "Five cents", "Five pence"], ans: 2 }
+      ]
+    }
+  ],
+  fillTexts: [
+    {
+      id: "t16",
+      title: "TEXT 16: Car Stories — 10 chỗ trống",
+      img: "assets/passages/b6_t16.jpg",
+      blanks: [
+        { id: 1, part: "Story 1", answers: ["1960s"] },
+        { id: 2, part: "Story 1", answers: ["pushing"] },
+        { id: 3, part: "Story 1", answers: ["mileage"] },
+        { id: 4, part: "Story 1", answers: ["steering"] },
+        { id: 5, part: "Story 2", answers: ["economical"] },
+        { id: 6, part: "Story 2", answers: ["fashionable"] },
+        { id: 7, part: "Story 3", answers: ["pick up", "pickup"] },
+        { id: 8, part: "Story 3", answers: ["reliable"] },
+        { id: 9, part: "Story 3", answers: ["at all"] },
+        { id: 10, part: "Story 3", answers: ["would"] }
+      ]
+    },
+    {
+      id: "t17",
+      title: "TEXT 17: Shopping Ads — 10 chỗ trống",
+      img: "assets/passages/b6_t17.jpg",
+      blanks: [
+        { id: 1, part: "Mattress Matters", answers: ["mattresses", "mattress"] },
+        { id: 2, part: "Mattress Matters", answers: ["discounts", "discount"] },
+        { id: 3, part: "Superprice", answers: ["prescription"] },
+        { id: 4, part: "Superprice", answers: ["ripe"] },
+        { id: 5, part: "Superprice", answers: ["stock"] },
+        { id: 6, part: "Superprice", answers: ["florist's", "florist", "florists"] },
+        { id: 7, part: "Superprice", answers: ["location"] },
+        { id: 8, part: "Whattogive.khw", answers: ["purchases", "purchase"] },
+        { id: 9, part: "Whattogive.khw", answers: ["bracelet"] },
+        { id: 10, part: "Whattogive.khw", answers: ["service"] }
+      ]
+    }
+  ],
+  tfGroups: [
+    {
+      id: "t52",
+      title: "TEXT 52: San People & Long-Distance Running — 5 câu",
+      items: [
+        { id: 1, statement: "The main idea of the talk is one reason for long-distance running.", ans: "T" },
+        { id: 2, statement: "The professor organizes the information in the lecture by describing a process.", ans: "T" },
+        { id: 3, statement: "Clever traps is the type of hunt that is being done by the San people.", ans: "F" },
+        { id: 4, statement: "The San people are in Asia.", ans: "F" },
+        { id: 5, statement: "Track and Field events happened long before they became a sport.", ans: "T" }
+      ]
+    },
+    {
+      id: "t53",
+      title: "TEXT 53: Antarctica — 5 câu",
+      items: [
+        { id: 1, statement: "The professor mainly discusses the history of Antarctica.", ans: "F" },
+        { id: 2, statement: "88 percent of the world's ice is contained in Antarctica.", ans: "F" },
+        { id: 3, statement: "The professor emphasizes that Antarctica is cold by comparing Antarctica to Australia.", ans: "F" },
+        { id: 4, statement: "Another name for the South Pole is Antarctica.", ans: "T" },
+        { id: 5, statement: "Antarctica used to be connected to Australia.", ans: "T" }
+      ]
+    },
+    {
+      id: "t54",
+      title: "TEXT 54: Types of Plays — 5 câu",
+      items: [
+        { id: 1, statement: "The professor mentions the play by Ibsen to present a new type of play.", ans: "F" },
+        { id: 2, statement: "Three types of plays mentioned in the talk are thriller, comedy, and tragedy.", ans: "F" },
+        { id: 3, statement: "Saint Joan is an example of a tragicomedy.", ans: "T" },
+        { id: 4, statement: "Comedies have humourous characters and happy endings.", ans: "T" },
+        { id: 5, statement: "\"Ghosts\" is a play by George Bernard Shaw.", ans: "F" }
+      ]
+    },
+    {
+      id: "t55",
+      title: "TEXT 55: Why the Sky is Blue — 5 câu",
+      items: [
+        { id: 1, statement: "The talk is mainly about rays from the sun.", ans: "T" },
+        { id: 2, statement: "According to the speaker, the sky is blue because blue rays scatter the least.", ans: "F" },
+        { id: 3, statement: "The color of light ray scatters the least is blue.", ans: "F" },
+        { id: 4, statement: "Yellow rays are scattered most; they seem to be all over the sky.", ans: "F" },
+        { id: 5, statement: "It was a beautiful blue sky yesterday.", ans: "F" }
+      ]
+    }
   ]
 };

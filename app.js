@@ -6,6 +6,7 @@
     tab: "b1",
     b1Type: "all",       // 'all' | 'grammar' | 'vocab'
     b1Ctx: "all",
+    b6Filter: "all",     // 'all' | 't4' | 'mcq' | 'fill' | 'tf'
     b1Order: DATA.b1.map((_, i) => i),
     b2Order: DATA.b2.map((_, i) => i),
     mcqAnswers: {},      // key -> chosen index
@@ -102,6 +103,27 @@
           if (g.ok) correct++;
           else wrong++;
         }
+      });
+      DATA.b6.mcqTexts.forEach((t) => countMcq(`b6_${t.id}`, t.questions));
+      DATA.b6.fillTexts.forEach((t) => {
+        t.blanks.forEach((b) => {
+          const g = state.textGraded[`b6_${t.id}_${b.id}`];
+          if (g && !g.warn) {
+            done++;
+            if (g.ok) correct++;
+            else wrong++;
+          }
+        });
+      });
+      DATA.b6.tfGroups.forEach((grp) => {
+        grp.items.forEach((item) => {
+          const g = state.textGraded[`b6_${grp.id}_${item.id}`];
+          if (g && !g.warn) {
+            done++;
+            if (g.ok) correct++;
+            else wrong++;
+          }
+        });
       });
     }
 
@@ -274,11 +296,14 @@
           .join("");
 
         return `
-          <div class="passage-card">
-            <h2 class="passage-title">${escapeHtml(p.title)}</h2>
-            <img class="passage-img" src="${p.img}" alt="${escapeHtml(p.title)}">
+          <div class="reading-split">
+            <div class="passage-card reading-pane">
+              <h2 class="passage-title">${escapeHtml(p.title)}</h2>
+              <img class="passage-img" src="${p.img}" alt="${escapeHtml(p.title)}">
+              <p class="passage-hint">Bấm vào ảnh để phóng to khi đọc trên điện thoại.</p>
+            </div>
+            <div class="questions-pane">${qs}</div>
           </div>
-          ${qs}
         `;
       })
       .join("");
@@ -316,11 +341,14 @@
           .join("");
 
         return `
-          <div class="passage-card">
-            <h2 class="passage-title">${escapeHtml(p.title)}</h2>
-            <img class="passage-img" src="${p.img}" alt="${escapeHtml(p.title)}">
+          <div class="reading-split">
+            <div class="passage-card reading-pane">
+              <h2 class="passage-title">${escapeHtml(p.title)}</h2>
+              <img class="passage-img" src="${p.img}" alt="${escapeHtml(p.title)}">
+              <p class="passage-hint">Bấm vào ảnh để phóng to khi đọc trên điện thoại.</p>
+            </div>
+            <div class="questions-pane">${qs}</div>
           </div>
-          ${qs}
         `;
       })
       .join("");
@@ -388,11 +416,15 @@
   }
 
   function renderB6() {
+    const f = state.b6Filter;
     const toolbar = `
       <div class="toolbar">
         <div class="toolbar-group">
-          <strong>Bài 6 · Nghe True/False & Điền từ (20 câu)</strong>
-          <span class="badge">Bắt buộc điền trước khi bấm Chấm</span>
+          <button class="btn ${f === "all" ? "active" : ""}" data-b6-filter="all">Tất cả (80)</button>
+          <button class="btn ${f === "t4" ? "active" : ""}" data-b6-filter="t4">TEXT 4 · Audio (20)</button>
+          <button class="btn ${f === "mcq" ? "active" : ""}" data-b6-filter="mcq">TEXT 9 & 15 · Trắc nghiệm (20)</button>
+          <button class="btn ${f === "fill" ? "active" : ""}" data-b6-filter="fill">TEXT 16 & 17 · Điền từ (20)</button>
+          <button class="btn ${f === "tf" ? "active" : ""}" data-b6-filter="tf">TEXT 52–55 · T/F (20)</button>
         </div>
         <div class="toolbar-group">
           <button class="btn primary" id="b6-check-all">Chấm tất cả đã điền</button>
@@ -401,101 +433,193 @@
       </div>
     `;
 
-    const tfHtml = DATA.b6.tf
-      .map((item) => {
-        const key = `b6_tf_${item.id}`;
-        const val = state.textInputs[key] || "";
-        const g = state.textGraded[key];
-        const cls = g && !g.warn ? (g.ok ? "ok" : "err") : "";
-        let fb = "";
-        if (g) {
-          if (g.warn) fb = `<div class="feedback warn">${escapeHtml(g.warn)}</div>`;
-          else if (g.ok) fb = `<div class="feedback ok"><strong>Chính xác!</strong> Đáp án: <strong>${item.ans}</strong> — ${escapeHtml(item.note)}</div>`;
-          else fb = `<div class="feedback err"><strong>Chưa đúng.</strong> Đáp án đúng: <strong>${item.ans}</strong> — ${escapeHtml(item.note)}</div>`;
-        }
-        return `
-          <div class="card">
-            <div class="q-head">
-              <div class="q-title">Câu ${item.id}. ${escapeHtml(item.statement)}</div>
-            </div>
-            <div class="input-row">
-              <input
-                type="text"
-                class="text-input tf-input ${cls}"
-                data-input-key="${key}"
-                maxlength="5"
-                placeholder="T / F"
-                value="${escapeHtml(val)}"
-              >
-              <button class="btn primary" data-grade-b6-tf="${item.id}">Chấm</button>
-            </div>
-            ${fb}
-          </div>
-        `;
-      })
-      .join("");
+    let html = toolbar;
 
-    const blanksHtml = DATA.b6.blanks
-      .map((item) => {
-        const key = `b6_bl_${item.id}`;
-        const val = state.textInputs[key] || "";
-        const g = state.textGraded[key];
-        const cls = g && !g.warn ? (g.ok ? "ok" : "err") : "";
-        return `
-          <div class="card">
-            <div class="q-head">
-              <div class="q-title">Chỗ trống (${item.id}) <span class="badge">${escapeHtml(item.speaker)}</span></div>
+    if (f === "all" || f === "t4") {
+      const tfHtml = DATA.b6.tf
+        .map((item) => {
+          const key = `b6_tf_${item.id}`;
+          const val = state.textInputs[key] || "";
+          const g = state.textGraded[key];
+          const cls = g && !g.warn ? (g.ok ? "ok" : "err") : "";
+          let fb = "";
+          if (g) {
+            if (g.warn) fb = `<div class="feedback warn">${escapeHtml(g.warn)}</div>`;
+            else if (g.ok) fb = `<div class="feedback ok"><strong>Chính xác!</strong> Đáp án: <strong>${item.ans}</strong> — ${escapeHtml(item.note)}</div>`;
+            else fb = `<div class="feedback err"><strong>Chưa đúng.</strong> Đáp án đúng: <strong>${item.ans}</strong> — ${escapeHtml(item.note)}</div>`;
+          }
+          return `
+            <div class="card">
+              <div class="q-head">
+                <div class="q-title">Câu ${item.id}. ${escapeHtml(item.statement)}</div>
+              </div>
+              <div class="input-row">
+                <input type="text" class="text-input tf-input ${cls}" data-input-key="${key}" maxlength="5" placeholder="T / F" value="${escapeHtml(val)}">
+                <button class="btn primary" data-grade-key="${key}">Chấm</button>
+              </div>
+              ${fb}
             </div>
-            <div class="input-row">
-              <input
-                type="text"
-                class="text-input ${cls}"
-                data-input-key="${key}"
-                placeholder="Điền từ còn thiếu cho chỗ trống (${item.id})..."
-                value="${escapeHtml(val)}"
-              >
-              <button class="btn primary" data-grade-b6-bl="${item.id}">Chấm</button>
-            </div>
-            ${renderFeedback(g, item.answers[0])}
-          </div>
-        `;
-      })
-      .join("");
+          `;
+        })
+        .join("");
 
-    contentEl.innerHTML = `
-      ${toolbar}
-      <div class="audio-box">
-        <strong>Audio bài nghe (đã lọc nhiễu)</strong>
-        <audio controls preload="metadata" src="${DATA.b6.audioSrc}"></audio>
-      </div>
-      <div class="section-heading"><strong>Phần A · Decide True (T) or False (F) — 10 câu</strong></div>
-      ${tfHtml}
-      <div class="section-heading"><strong>Phần B · Listen again and fill the missing words — 10 chỗ trống</strong></div>
-      <div class="passage-card">
-        <h2 class="passage-title">Đoạn văn điền từ (Russell & Audrey)</h2>
-        <img class="passage-img" src="${DATA.b6.passageImg}" alt="Bài 6 đoạn văn điền từ">
-      </div>
-      ${blanksHtml}
-    `;
+      const blanksHtml = DATA.b6.blanks
+        .map((item) => {
+          const key = `b6_bl_${item.id}`;
+          const val = state.textInputs[key] || "";
+          const g = state.textGraded[key];
+          const cls = g && !g.warn ? (g.ok ? "ok" : "err") : "";
+          return `
+            <div class="card">
+              <div class="q-head">
+                <div class="q-title">Chỗ trống (${item.id}) <span class="badge">${escapeHtml(item.speaker)}</span></div>
+              </div>
+              <div class="input-row">
+                <input type="text" class="text-input ${cls}" data-input-key="${key}" placeholder="Điền từ cho chỗ trống (${item.id})..." value="${escapeHtml(val)}">
+                <button class="btn primary" data-grade-key="${key}">Chấm</button>
+              </div>
+              ${renderFeedback(g, item.answers[0])}
+            </div>
+          `;
+        })
+        .join("");
+
+      html += `
+        <div class="audio-box">
+          <strong>TEXT 4 · Audio bài nghe (đã lọc nhiễu)</strong>
+          <audio controls preload="metadata" src="${DATA.b6.audioSrc}"></audio>
+        </div>
+        <div class="section-heading"><strong>TEXT 4 · Phần A: True (T) or False (F) — 10 câu</strong></div>
+        ${tfHtml}
+        <div class="section-heading"><strong>TEXT 4 · Phần B: Điền từ còn thiếu — 10 chỗ trống</strong></div>
+        <div class="reading-split">
+          <div class="passage-card reading-pane">
+            <h2 class="passage-title">Đoạn văn điền từ (Russell & Audrey)</h2>
+            <img class="passage-img" src="${DATA.b6.passageImg}" alt="Bài 6 TEXT 4 đoạn văn điền từ">
+            <p class="passage-hint">Bấm vào ảnh để phóng to.</p>
+          </div>
+          <div class="questions-pane">${blanksHtml}</div>
+        </div>
+      `;
+    }
+
+    if (f === "all" || f === "mcq") {
+      html += `<div class="section-heading"><strong>TEXT 9 & TEXT 15 · Nghe & Chọn đáp án đúng cho mỗi chỗ trống (20 câu)</strong></div>`;
+      html += DATA.b6.mcqTexts
+        .map((t) => {
+          const qs = t.questions
+            .map((q) => {
+              const key = `b6_${t.id}_${q.id}`;
+              return `
+                <div class="card">
+                  <div class="q-head"><div class="q-title">Chỗ trống (${q.id})</div></div>
+                  ${renderMcqOptions(key, q.options, q.ans)}
+                </div>
+              `;
+            })
+            .join("");
+          return `
+            <div class="reading-split">
+              <div class="passage-card reading-pane">
+                <h2 class="passage-title">${escapeHtml(t.title)}</h2>
+                <img class="passage-img" src="${t.img}" alt="${escapeHtml(t.title)}">
+                <p class="passage-hint">Bấm vào ảnh để phóng to.</p>
+              </div>
+              <div class="questions-pane">${qs}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    if (f === "all" || f === "fill") {
+      html += `<div class="section-heading"><strong>TEXT 16 & TEXT 17 · Nghe & Điền từ (20 chỗ trống · bắt buộc điền rồi bấm Chấm)</strong></div>`;
+      html += DATA.b6.fillTexts
+        .map((t) => {
+          const qs = t.blanks
+            .map((b) => {
+              const key = `b6_${t.id}_${b.id}`;
+              const val = state.textInputs[key] || "";
+              const g = state.textGraded[key];
+              const cls = g && !g.warn ? (g.ok ? "ok" : "err") : "";
+              return `
+                <div class="card">
+                  <div class="q-head">
+                    <div class="q-title">Chỗ trống (${b.id}) <span class="badge">${escapeHtml(b.part)}</span></div>
+                  </div>
+                  <div class="input-row">
+                    <input type="text" class="text-input ${cls}" data-input-key="${key}" placeholder="Điền từ cho chỗ trống (${b.id})..." value="${escapeHtml(val)}">
+                    <button class="btn primary" data-grade-key="${key}">Chấm</button>
+                  </div>
+                  ${renderFeedback(g, b.answers[0])}
+                </div>
+              `;
+            })
+            .join("");
+          return `
+            <div class="reading-split">
+              <div class="passage-card reading-pane">
+                <h2 class="passage-title">${escapeHtml(t.title)}</h2>
+                <img class="passage-img" src="${t.img}" alt="${escapeHtml(t.title)}">
+                <p class="passage-hint">Bấm vào ảnh để phóng to.</p>
+              </div>
+              <div class="questions-pane">${qs}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    if (f === "all" || f === "tf") {
+      html += `<div class="section-heading"><strong>TEXT 52–55 · True (T) or False (F) — 20 câu</strong></div>`;
+      html += DATA.b6.tfGroups
+        .map((grp) => {
+          const rows = grp.items
+            .map((item) => {
+              const key = `b6_${grp.id}_${item.id}`;
+              const val = state.textInputs[key] || "";
+              const g = state.textGraded[key];
+              const cls = g && !g.warn ? (g.ok ? "ok" : "err") : "";
+              return `
+                <div class="card">
+                  <div class="q-head">
+                    <div class="q-title">Câu ${item.id}. ${escapeHtml(item.statement)}</div>
+                  </div>
+                  <div class="input-row">
+                    <input type="text" class="text-input tf-input ${cls}" data-input-key="${key}" maxlength="5" placeholder="T / F" value="${escapeHtml(val)}">
+                    <button class="btn primary" data-grade-key="${key}">Chấm</button>
+                  </div>
+                  ${renderFeedback(g, item.ans)}
+                </div>
+              `;
+            })
+            .join("");
+          return `
+            <div class="passage-card">
+              <h2 class="passage-title">${escapeHtml(grp.title)}</h2>
+            </div>
+            ${rows}
+          `;
+        })
+        .join("");
+    }
+
+    contentEl.innerHTML = html;
   }
 
-  function gradeB5Item(id) {
-    const item = DATA.b5.find((x) => x.id === id);
-    const key = `b5_${id}`;
+  function gradeTextAnswers(key, answers) {
     const raw = (state.textInputs[key] || "").trim();
     if (!raw) {
       state.textGraded[key] = { warn: "Vui lòng điền đáp án trước khi chấm!" };
       return key;
     }
     const normUser = normalizeText(raw);
-    const ok = item.answers.some((a) => normalizeText(a) === normUser);
+    const ok = answers.some((a) => normalizeText(a) === normUser);
     state.textGraded[key] = { ok, user: raw };
     return null;
   }
 
-  function gradeB6TfItem(id) {
-    const item = DATA.b6.tf.find((x) => x.id === id);
-    const key = `b6_tf_${id}`;
+  function gradeTfAnswer(key, expected) {
     const raw = (state.textInputs[key] || "").trim();
     if (!raw) {
       state.textGraded[key] = { warn: "Vui lòng điền T hoặc F trước khi chấm!" };
@@ -507,21 +631,53 @@
       state.textGraded[key] = { warn: "Chỉ nhập T (True) hoặc F (False) rồi bấm Chấm!" };
       return key;
     }
-    state.textGraded[key] = { ok: mapped === item.ans, user: mapped };
+    state.textGraded[key] = { ok: mapped === expected, user: mapped };
     return null;
   }
 
-  function gradeB6BlItem(id) {
-    const item = DATA.b6.blanks.find((x) => x.id === id);
-    const key = `b6_bl_${id}`;
-    const raw = (state.textInputs[key] || "").trim();
-    if (!raw) {
-      state.textGraded[key] = { warn: "Vui lòng điền từ vào ô trống trước khi chấm!" };
-      return key;
+  function getActiveB6TextKeys() {
+    const f = state.b6Filter;
+    const list = [];
+    if (f === "all" || f === "t4") {
+      DATA.b6.tf.forEach((x) => list.push(`b6_tf_${x.id}`));
+      DATA.b6.blanks.forEach((x) => list.push(`b6_bl_${x.id}`));
     }
-    const normUser = normalizeText(raw);
-    const ok = item.answers.some((a) => normalizeText(a) === normUser);
-    state.textGraded[key] = { ok, user: raw };
+    if (f === "all" || f === "fill") {
+      DATA.b6.fillTexts.forEach((t) => t.blanks.forEach((b) => list.push(`b6_${t.id}_${b.id}`)));
+    }
+    if (f === "all" || f === "tf") {
+      DATA.b6.tfGroups.forEach((g) => g.items.forEach((x) => list.push(`b6_${g.id}_${x.id}`)));
+    }
+    return list;
+  }
+
+  function gradeByKey(key) {
+    if (key.startsWith("b5_")) {
+      const item = DATA.b5.find((x) => x.id === Number(key.slice(3)));
+      return item ? gradeTextAnswers(key, item.answers) : null;
+    }
+    if (key.startsWith("b6_tf_")) {
+      const item = DATA.b6.tf.find((x) => x.id === Number(key.slice(6)));
+      return item ? gradeTfAnswer(key, item.ans) : null;
+    }
+    if (key.startsWith("b6_bl_")) {
+      const item = DATA.b6.blanks.find((x) => x.id === Number(key.slice(6)));
+      return item ? gradeTextAnswers(key, item.answers) : null;
+    }
+    for (const t of DATA.b6.fillTexts) {
+      const prefix = `b6_${t.id}_`;
+      if (key.startsWith(prefix)) {
+        const b = t.blanks.find((x) => x.id === Number(key.slice(prefix.length)));
+        return b ? gradeTextAnswers(key, b.answers) : null;
+      }
+    }
+    for (const g of DATA.b6.tfGroups) {
+      const prefix = `b6_${g.id}_`;
+      if (key.startsWith(prefix)) {
+        const item = g.items.find((x) => x.id === Number(key.slice(prefix.length)));
+        return item ? gradeTfAnswer(key, item.ans) : null;
+      }
+    }
     return null;
   }
 
@@ -576,20 +732,9 @@
     if (e.key !== "Enter") return;
     const inp = e.target.closest("input[data-input-key]");
     if (!inp) return;
-    const key = inp.dataset.inputKey;
-    if (key.startsWith("b5_")) {
-      const fk = gradeB5Item(Number(key.slice(3)));
-      render();
-      focusInput(fk);
-    } else if (key.startsWith("b6_tf_")) {
-      const fk = gradeB6TfItem(Number(key.slice(6)));
-      render();
-      focusInput(fk);
-    } else if (key.startsWith("b6_bl_")) {
-      const fk = gradeB6BlItem(Number(key.slice(6)));
-      render();
-      focusInput(fk);
-    }
+    const fk = gradeByKey(inp.dataset.inputKey);
+    render();
+    focusInput(fk);
   });
 
   contentEl.addEventListener("change", (e) => {
@@ -678,19 +823,13 @@
     // B5 grading
     const gB5 = t.closest("button[data-grade-b5]");
     if (gB5) {
-      const fk = gradeB5Item(Number(gB5.dataset.gradeB5));
+      const fk = gradeByKey(`b5_${gB5.dataset.gradeB5}`);
       render();
       focusInput(fk);
       return;
     }
     if (t.id === "b5-check-all") {
-      DATA.b5.forEach((item) => {
-        if ((state.textInputs[`b5_${item.id}`] || "").trim()) {
-          gradeB5Item(item.id);
-        } else {
-          state.textGraded[`b5_${item.id}`] = { warn: "Chưa điền đáp án — bắt buộc điền trước khi chấm!" };
-        }
-      });
+      DATA.b5.forEach((item) => gradeByKey(`b5_${item.id}`));
       render();
       return;
     }
@@ -700,36 +839,22 @@
       return;
     }
 
-    // B6 grading
-    const gB6Tf = t.closest("button[data-grade-b6-tf]");
-    if (gB6Tf) {
-      const fk = gradeB6TfItem(Number(gB6Tf.dataset.gradeB6Tf));
+    // B6 filter & grading
+    const b6FilterBtn = t.closest("button[data-b6-filter]");
+    if (b6FilterBtn) {
+      state.b6Filter = b6FilterBtn.dataset.b6Filter;
       render();
-      focusInput(fk);
       return;
     }
-    const gB6Bl = t.closest("button[data-grade-b6-bl]");
-    if (gB6Bl) {
-      const fk = gradeB6BlItem(Number(gB6Bl.dataset.gradeB6Bl));
+    const gKeyBtn = t.closest("button[data-grade-key]");
+    if (gKeyBtn) {
+      const fk = gradeByKey(gKeyBtn.dataset.gradeKey);
       render();
       focusInput(fk);
       return;
     }
     if (t.id === "b6-check-all") {
-      DATA.b6.tf.forEach((item) => {
-        if ((state.textInputs[`b6_tf_${item.id}`] || "").trim()) {
-          gradeB6TfItem(item.id);
-        } else {
-          state.textGraded[`b6_tf_${item.id}`] = { warn: "Chưa điền T/F — bắt buộc điền trước khi chấm!" };
-        }
-      });
-      DATA.b6.blanks.forEach((item) => {
-        if ((state.textInputs[`b6_bl_${item.id}`] || "").trim()) {
-          gradeB6BlItem(item.id);
-        } else {
-          state.textGraded[`b6_bl_${item.id}`] = { warn: "Chưa điền từ — bắt buộc điền trước khi chấm!" };
-        }
-      });
+      getActiveB6TextKeys().forEach((k) => gradeByKey(k));
       render();
       return;
     }
