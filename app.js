@@ -25,6 +25,17 @@
 
   const contentEl = document.getElementById("app-content");
   const tabsEl = document.getElementById("tabs");
+  const appHeader = document.querySelector(".app-header");
+  const readingDialog = document.getElementById("reading-dialog");
+  const readingDialogTitle = document.getElementById("reading-dialog-title");
+  const readingDialogBody = readingDialog.querySelector(".reading-dialog-body");
+  const mobileReading = window.matchMedia("(max-width: 860px)");
+  const mobilePassageScroll = new Map();
+  let openPassage = null;
+
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty("--app-header-height", `${appHeader.offsetHeight}px`);
+  }).observe(appHeader);
 
   function shuffleArray(arr) {
     const copy = arr.slice();
@@ -275,6 +286,10 @@
   function renderReadingSplit(key, title, passageHtml, questionsHtml) {
     return `
       <div class="reading-split">
+        <div class="mobile-reading">
+          <h2 class="passage-title">${escapeHtml(title)}</h2>
+          <button type="button" class="btn" data-open-passage aria-haspopup="dialog">Xem bài đọc</button>
+        </div>
         <article class="passage-card reading-pane" data-passage-key="${key}">
           <h2 class="passage-title">${escapeHtml(title)}</h2>
           <div class="passage-text" lang="en">${passageHtml}</div>
@@ -283,6 +298,39 @@
       </div>
     `;
   }
+
+  function openReadingDialog(button) {
+    if (openPassage) return;
+    const pane = button.closest(".reading-split").querySelector(".reading-pane");
+    const passage = pane.querySelector(".passage-text");
+    openPassage = { pane, passage, button };
+    readingDialogTitle.textContent = pane.querySelector(".passage-title").textContent;
+    readingDialogBody.append(passage);
+    readingDialog.showModal();
+    readingDialogBody.scrollTop = mobilePassageScroll.get(pane.dataset.passageKey) ?? 0;
+  }
+
+  readingDialogBody.addEventListener("scroll", () => {
+    if (readingDialog.open && openPassage) {
+      mobilePassageScroll.set(openPassage.pane.dataset.passageKey, readingDialogBody.scrollTop);
+    }
+  });
+
+  readingDialog.addEventListener("close", () => {
+    if (!openPassage) return;
+    const { pane, passage, button } = openPassage;
+    pane.append(passage);
+    openPassage = null;
+    button.focus({ preventScroll: true });
+  });
+
+  readingDialog.addEventListener("click", (e) => {
+    if (e.target === readingDialog) readingDialog.close();
+  });
+
+  mobileReading.addEventListener("change", (e) => {
+    if (!e.matches && readingDialog.open) readingDialog.close();
+  });
 
   function renderB3() {
     const toolbar = `
@@ -763,6 +811,12 @@
 
   contentEl.addEventListener("click", (e) => {
     const t = e.target;
+
+    const passageButton = t.closest("button[data-open-passage]");
+    if (passageButton) {
+      openReadingDialog(passageButton);
+      return;
+    }
 
     if (t.id === "b6-audio-slow") {
       const audio = contentEl.querySelector("#b6-text4-audio");

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ôn Tập Tiếng Anh B1 — 6 Bài Tập</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
   <header class="app-header">
@@ -32,9 +32,19 @@
 
   <main class="container" id="app-content"></main>
 
+  <dialog class="reading-dialog" id="reading-dialog" aria-labelledby="reading-dialog-title">
+    <div class="reading-dialog-header">
+      <h2 class="passage-title" id="reading-dialog-title"></h2>
+      <form method="dialog">
+        <button type="submit" class="btn" autofocus>Về câu hỏi</button>
+      </form>
+    </div>
+    <div class="reading-dialog-body" tabindex="0"></div>
+  </dialog>
+
   <script src="data_1_2.js?v=2"></script>
   <script src="data_3_4.js?v=3"></script>
   <script src="data_5_6.js?v=7"></script>
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
